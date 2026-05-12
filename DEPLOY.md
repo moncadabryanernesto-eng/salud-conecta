@@ -1,4 +1,4 @@
-# Guía de despliegue — Salud-Conecta AI v6.0.0
+# Guía de despliegue — Salud v6.0.0
 
 ## Arquitectura
 
@@ -28,7 +28,7 @@ npm install -g wrangler
 wrangler login
 
 # Ir a la carpeta del proyecto
-cd salud-conecta
+cd salud
 
 # Guardar la API key como Secret (seguro, nunca en código)
 wrangler secret put ANTHROPIC_API_KEY
@@ -44,7 +44,7 @@ wrangler deploy
 
 Al finalizar, Wrangler muestra la URL del worker:
 ```
-https://salud-conecta-api.TU-USUARIO.workers.dev
+https://salud-api.TU-USUARIO.workers.dev
 ```
 
 ---
@@ -55,10 +55,10 @@ Abrir `app.js` y actualizar la línea 32:
 
 ```javascript
 // ANTES (placeholder)
-const WORKER_URL = 'https://salud-conecta-api.TU-USUARIO.workers.dev/chat';
+const WORKER_URL = 'https://salud-api.TU-USUARIO.workers.dev/chat';
 
 // DESPUÉS (con tu URL real)
-const WORKER_URL = 'https://salud-conecta-api.jp-romero.workers.dev/chat';
+const WORKER_URL = 'https://salud-api.jp-romero.workers.dev/chat';
 ```
 
 ---
@@ -103,7 +103,7 @@ No es necesario tocar el frontend.
 ## Verificar que el Worker funciona
 
 ```bash
-curl -X POST https://salud-conecta-api.TU-USUARIO.workers.dev/chat \
+curl -X POST https://salud-api.TU-USUARIO.workers.dev/chat \
   -H "Content-Type: application/json" \
   -d '{"messages":[{"role":"user","content":"Hola, tengo fiebre"}]}'
 ```

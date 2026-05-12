@@ -1,4 +1,4 @@
-name = "salud-conecta-api"
+name = "salud-api"
 main = "worker.js"
 compatibility_date = "2024-01-01"
 compatibility_flags = ["nodejs_compat"]
@@ -10,5 +10,5 @@ compatibility_flags = ["nodejs_compat"]
 # Variables públicas (no sensibles). Las sensibles van como secrets:
 #   wrangler secret put ANTHROPIC_API_KEY
 #   wrangler secret put ALLOWED_ORIGIN
-APP_NAME = "Salud-Conecta AI"
+APP_NAME = "Salud"
 APP_VERSION = "7.3.3"

@@ -1,6 +1,6 @@
 /**
 ═══════════════════════════════════════════════════════════════
-BASE DE DATOS DE SALUD — Salud-Conecta AI (Granada, Nicaragua)
+BASE DE DATOS DE SALUD — Salud (Granada, Nicaragua)
 ═══════════════════════════════════════════════════════════════
 📌 VERSIÓN: 7.3.0
 📌 ÚLTIMA ACTUALIZACIÓN: 2026-04-15
