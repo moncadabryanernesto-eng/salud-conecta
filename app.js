@@ -1,6 +1,6 @@
 /**
 ═══════════════════════════════════════════════════════════════
-SALUD-CONECTA AI — App Principal
+SALUD — App Principal
 ═══════════════════════════════════════════════════════════════
 📌 VERSIÓN: 7.3.3
 📌 CAMBIOS: Maintenance Update · Database Clean up
@@ -8,6 +8,32 @@ SALUD-CONECTA AI — App Principal
 */
 
 document.addEventListener('DOMContentLoaded', () => {
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MIGRACIÓN DE DATOS (Salud Conecta -> Salud)
+  // ═══════════════════════════════════════════════════════════════
+  (function migrateData() {
+    const migrations = [
+      { old: 'sc_users', new: 'salud_users' },
+      { old: 'sc_profiles', new: 'salud_profiles' },
+      { old: 'saludConecta_reports', new: 'salud_reports' },
+      { old: 'saludConecta_consent', new: 'salud_consent' }
+    ];
+    migrations.forEach(m => {
+      const data = localStorage.getItem(m.old);
+      if (data !== null && localStorage.getItem(m.new) === null) {
+        localStorage.setItem(m.new, data);
+        // Opcional: localStorage.removeItem(m.old); // Mantenemos por ahora para seguridad
+      }
+    });
+
+    const sessionKeyOld = 'saludConecta_session';
+    const sessionKeyNew = 'salud_session';
+    const sessionData = sessionStorage.getItem(sessionKeyOld);
+    if (sessionData !== null && sessionStorage.getItem(sessionKeyNew) === null) {
+      sessionStorage.setItem(sessionKeyNew, sessionData);
+    }
+  })();
 
   // ═══════════════════════════════════════════════════════════════
   //  VALIDACIÓN BASE DE DATOS
@@ -26,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ═══════════════════════════════════════════════════════════════
   //  CONFIGURACIÓN DEL PROXY BACKEND
   // ═══════════════════════════════════════════════════════════════
-  const WORKER_URL = 'https://salud-conecta-api.salud-conecta.workers.dev/chat';
+  const WORKER_URL = 'https://salud-api.salud.workers.dev/chat';
   const MAX_HISTORY = 20;
 
   // ═══════════════════════════════════════════════════════════════
@@ -62,37 +88,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getUsers() {
-    return JSON.parse(localStorage.getItem('sc_users') || '{}');
+    return JSON.parse(localStorage.getItem('salud_users') || '{}');
   }
 
   function saveUsers(users) {
-    localStorage.setItem('sc_users', JSON.stringify(users));
+    localStorage.setItem('salud_users', JSON.stringify(users));
   }
 
   function getUserProfile(userId) {
-    const profiles = JSON.parse(localStorage.getItem('sc_profiles') || '{}');
+    const profiles = JSON.parse(localStorage.getItem('salud_profiles') || '{}');
     return profiles[userId] || {};
   }
 
   function saveUserProfile(userId, profile) {
-    const profiles = JSON.parse(localStorage.getItem('sc_profiles') || '{}');
+    const profiles = JSON.parse(localStorage.getItem('salud_profiles') || '{}');
     profiles[userId] = { ...profiles[userId], ...profile, updatedAt: new Date().toISOString() };
-    localStorage.setItem('sc_profiles', JSON.stringify(profiles));
+    localStorage.setItem('salud_profiles', JSON.stringify(profiles));
   }
 
   function getSession() {
     try {
-      const s = sessionStorage.getItem('sc_session');
+      const s = sessionStorage.getItem('salud_session');
       return s ? JSON.parse(s) : null;
     } catch { return null; }
   }
 
   function setSession(userId) {
-    sessionStorage.setItem('sc_session', JSON.stringify({ userId, loginAt: Date.now() }));
+    sessionStorage.setItem('salud_session', JSON.stringify({ userId, loginAt: Date.now() }));
   }
 
   function clearSession() {
-    sessionStorage.removeItem('sc_session');
+    sessionStorage.removeItem('salud_session');
   }
 
   // ── Auth UI helpers ──
@@ -148,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function checkPrivacyConsent() {
     const modal   = document.getElementById('privacy-modal');
     const content = document.getElementById('app-content');
-    if (localStorage.getItem('sc_consent') === 'true') {
+    if (localStorage.getItem('salud_consent') === 'true') {
       if (modal) modal.style.display = 'none';
       if (content) content.style.display = 'block';
     } else {
@@ -339,7 +365,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCloseInstallInstructions= document.getElementById('btn-close-install-instructions');
   const installStepsChrome         = document.getElementById('install-steps-chrome');
   const installStepsSafari         = document.getElementById('install-steps-safari');
-  const installDismissed           = localStorage.getItem('saludConecta_installDismissed');
+  const installDismissed           = localStorage.getItem('salud_installDismissed');
 
   if (installBanner) {
     window.addEventListener('beforeinstallprompt', e => {
@@ -350,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('appinstalled', () => {
       if (installBanner) installBanner.style.display = 'none';
       deferredPrompt = null;
-      localStorage.setItem('saludConecta_installed', 'true');
+      localStorage.setItem('salud_installed', 'true');
     });
     if (btnInstall) btnInstall.addEventListener('click', async () => {
       if (!deferredPrompt) { showInstallInstructions(); return; }
@@ -361,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (btnDismissInstall) btnDismissInstall.addEventListener('click', () => {
       if (installBanner) installBanner.style.display = 'none';
-      localStorage.setItem('saludConecta_installDismissed', 'true');
+      localStorage.setItem('salud_installDismissed', 'true');
     });
   }
 
@@ -900,26 +926,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function saveReport(data) {
-    const reports = JSON.parse(localStorage.getItem('saludConecta_reports') || '[]');
+    const reports = JSON.parse(localStorage.getItem('salud_reports') || '[]');
     const report = { id: Date.now(), timestamp: getLocalTimestamp(), ...data };
     reports.push(report);
-    localStorage.setItem('saludConecta_reports', JSON.stringify(reports));
+    localStorage.setItem('salud_reports', JSON.stringify(reports));
     return report;
   }
 
   function getReports() {
-    return JSON.parse(localStorage.getItem('saludConecta_reports') || '[]');
+    return JSON.parse(localStorage.getItem('salud_reports') || '[]');
   }
 
   window.deleteReport = function(id) {
     const reports = getReports().filter(r => r.id !== id);
-    localStorage.setItem('saludConecta_reports', JSON.stringify(reports));
+    localStorage.setItem('salud_reports', JSON.stringify(reports));
     showReportsList();
   };
 
   function clearAllReports() {
     if (confirm('¿Eliminar todos los reportes? Esta acción no se puede deshacer.')) {
-      localStorage.removeItem('saludConecta_reports');
+      localStorage.removeItem('salud_reports');
       showReportsList();
     }
   }
@@ -968,7 +994,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const reports = getReports();
     if (!reports.length) { alert('No hay reportes para exportar'); return; }
     const blob = new Blob([JSON.stringify(reports, null, 2)], { type: 'application/json' });
-    downloadBlob(blob, `salud-conecta-reportes-${new Date().toISOString().slice(0,10)}.json`);
+    downloadBlob(blob, `salud-reportes-${new Date().toISOString().slice(0,10)}.json`);
     alert(`Exportados ${reports.length} reportes. Puedes compartir este archivo con OpenStreetMap o autoridades de salud.`);
   }
 
@@ -979,7 +1005,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = reports.map(r => [r.id, r.timestamp, r.name, r.type, r.address||'', r.phone||'', r.hours||'', r.notes||'', r.lat, r.lng]);
     const csv = [headers, ...rows].map(row => row.map(c => `"${c}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, `salud-conecta-reportes-${new Date().toISOString().slice(0,10)}.csv`);
+    downloadBlob(blob, `salud-reportes-${new Date().toISOString().slice(0,10)}.csv`);
     alert(`Exportados ${reports.length} reportes en CSV.`);
   }
 
@@ -1389,7 +1415,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lines = [];
     const now = getLocalTimestamp();
     const summary = generateClinicalSummary();
-    lines.push('SALUD-CONECTA AI — REPORTE DE CONSULTA');
+    lines.push('SALUD — REPORTE DE CONSULTA');
     lines.push('=======================================');
     lines.push(`Fecha: ${now}`);
     lines.push(`Ubicación: ${includeLocationCheckbox?.checked ? 'Granada, Nicaragua' : '[Ocultada]'}`);
@@ -1427,7 +1453,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lines.push('-------------------------------------------');
     lines.push('⚠️ No es diagnóstico médico. Emergencias: 128');
-    lines.push('Salud-Conecta AI v7.3.3');
+    lines.push('Salud v7.3.3');
     return lines.join('\n');
   }
 
@@ -1627,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (exportModal)    exportModal.addEventListener('click', e => { if (e.target === exportModal) exportModal.style.display = 'none'; });
   if (btnExportTxt)   btnExportTxt.addEventListener('click', () => {
     const blob = new Blob([getChatHistory()], { type: 'text/plain;charset=utf-8' });
-    downloadBlob(blob, `salud-conecta-${new Date().toISOString().slice(0,10).replace(/-/g,'')}.txt`);
+    downloadBlob(blob, `salud-${new Date().toISOString().slice(0,10).replace(/-/g,'')}.txt`);
     showExportFeedback();
   });
   if (btnExportCopy)  btnExportCopy.addEventListener('click', async () => {
@@ -1817,7 +1843,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (btnEnter) btnEnter.addEventListener('click', () => {
-    localStorage.setItem('sc_consent', 'true');
+    localStorage.setItem('salud_consent', 'true');
     if (privacyModal) privacyModal.style.display = 'none';
     if (appContent)   appContent.style.display   = 'block';
   });
@@ -1944,5 +1970,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  console.log('🏥 Salud-Conecta AI v7.3.3 iniciada · Worker:', WORKER_URL);
+  console.log('🏥 Salud v7.3.3 iniciada · Worker:', WORKER_URL);
 });

@@ -1,6 +1,6 @@
 /**
 ═══════════════════════════════════════════════════════════════
-SERVICE WORKER — Salud-Conecta AI
+SERVICE WORKER — Salud
 ═══════════════════════════════════════════════════════════════
 📌 VERSIÓN: 7.3.3
 📌 CAMBIOS v15: Maintenance Update · Database Clean up
@@ -15,11 +15,11 @@ SERVICE WORKER — Salud-Conecta AI
 */
 
 const CACHE_VERSION   = 'v15';
-const CACHE_SHELL     = `salud-conecta-shell-${CACHE_VERSION}`;
-const CACHE_CDN       = `salud-conecta-cdn-${CACHE_VERSION}`;
-const CACHE_FDA       = `salud-conecta-fda-${CACHE_VERSION}`;
-const CACHE_FONTS     = `salud-conecta-fonts-${CACHE_VERSION}`;
-const CACHE_MAP_TILES = `salud-conecta-tiles-${CACHE_VERSION}`;
+const CACHE_SHELL     = `salud-shell-${CACHE_VERSION}`;
+const CACHE_CDN       = `salud-cdn-${CACHE_VERSION}`;
+const CACHE_FDA       = `salud-fda-${CACHE_VERSION}`;
+const CACHE_FONTS     = `salud-fonts-${CACHE_VERSION}`;
+const CACHE_MAP_TILES = `salud-tiles-${CACHE_VERSION}`;
 
 // Todos los nombres de caché actuales (para limpiar versiones viejas)
 const ALL_CACHES = [CACHE_SHELL, CACHE_CDN, CACHE_FDA, CACHE_FONTS, CACHE_MAP_TILES];
